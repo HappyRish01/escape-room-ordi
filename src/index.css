@@ -1,4 +1,4 @@
-﻿@import 'tailwindcss';
+@import 'tailwindcss';
 
 @theme {
   --color-ul-bg: #050505;
@@ -54,14 +54,19 @@ body {
 .vintage-input {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.5);
-  color: white;
+  color: #ffffff;
+  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   transition: all 0.2s ease;
 }
 
 .vintage-input:focus {
   outline: none;
   border-color: white;
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+  color: #ffffff;
 }
 
 .vintage-btn-red {
@@ -69,6 +74,8 @@ body {
   color: white;
   border: 1px solid var(--color-ul-accent);
   box-shadow: 0 0 15px rgba(255, 10, 36, 0.5);
+  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 600;
   transition: all 0.2s ease;
 }
 
@@ -81,6 +88,8 @@ body {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.5);
   color: white;
+  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 500;
   transition: all 0.2s ease;
 }
 
@@ -102,5 +111,9 @@ body {
 
 .animate-fade-in {
   animation: fade-in 1.5s ease-in-out;
+}
+
+.mystery-panel {
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 

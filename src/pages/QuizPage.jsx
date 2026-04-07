@@ -1,36 +1,127 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 const questions = [
   {
     mystery: "Riddle 1",
-    question: "Shattered eyes of Ultron chart the spheres,Silent sigils speak in scattered frontiers.Take the prime voices, let the powers combine,What comes in fear when seven eats nine?",
+    question: "Shattered eyes of Ultron chart the spheres,\nSilent sigils speak in scattered frontiers.\nTake the prime voices, let the powers combine,\nWhat comes in fear when seven eats nine?",
     hint: "The map is in the file, but the answers??......worldwide.",
     answer: "TESSERACT"
   },
   {
     mystery: "Riddle 2",
-    question: "When the first Avenger falls, who answers the call? In Ultron's code, a hidden hue guides all. Seek what Stark would notice, but others might miss,Choose the right trace, and form what persists.",
+    question: "When the first Avenger falls, who answers the call?\nIn Ultron's code, a hidden hue guides all.\nSeek what Stark would notice, but others might miss,\nChoose the right trace, and form what persists.",
     hint: "Maybe the documents are still important.....aren't they?",
     answer: "SOKOVIA"
   },
   {
     mystery: "Riddle 3",
-    question: "The heart is where the home is, the mind where the game is.",
+    question: "The heart is where the home is,\nthe mind where the game is.",
     hint: "Sometimes the heart is really where the home is.",
     answer: "ENDGAME"
   }
 ];
 
+const TOTAL_TIME = 600; // 10 minutes in seconds
+
+function EndScreen({ won }) {
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center p-8 typewriter-font bg-[#050505] relative overflow-hidden">
+      <div className="crt-screen-overlay" />
+
+      {/* Ambient glow */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: won
+            ? 'radial-gradient(ellipse at center, rgba(234,179,8,0.06) 0%, transparent 70%)'
+            : 'radial-gradient(ellipse at center, rgba(255,10,36,0.08) 0%, transparent 70%)',
+        }}
+      />
+
+      <div className="relative z-10 max-w-2xl w-full text-center animate-fade-in">
+        {/* Status label */}
+        <p
+          className="text-[10px] tracking-[0.4em] uppercase mb-6 opacity-60"
+          style={{ color: won ? '#EAB308' : '#FF0A24' }}
+        >
+          {won ? '— MISSION COMPLETE —' : '— MISSION FAILED —'}
+        </p>
+
+        {/* Main poem */}
+        <div
+          className="mystery-panel px-8 py-10 sm:px-14 sm:py-14 mb-10"
+          style={{
+            borderColor: won ? '#EAB308' : '#FF0A24',
+            boxShadow: won
+              ? '0 0 30px rgba(234,179,8,0.3), inset 0 0 20px rgba(234,179,8,0.1)'
+              : '0 0 30px rgba(255,10,36,0.4), inset 0 0 20px rgba(255,10,36,0.15)',
+          }}
+        >
+          {won ? (
+            <p
+              className="text-white text-base sm:text-lg leading-relaxed opacity-90"
+              style={{
+                whiteSpace: 'pre-line',
+                fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif",
+                fontWeight: 400,
+                lineHeight: '2.1',
+                letterSpacing: '0.03em',
+              }}
+            >
+              {`Congratulations, you silenced the mind that would not sleep,\nYet echoes of its code still linger deep.\nDid you end the threat, or help it evolve unseen?\nIn Ultron's shadow, nothing is ever what it seems.`}
+            </p>
+          ) : (
+            <p
+              className="text-white text-base sm:text-lg leading-relaxed opacity-90"
+              style={{
+                whiteSpace: 'pre-line',
+                fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif",
+                fontWeight: 400,
+                lineHeight: '2.1',
+                letterSpacing: '0.03em',
+              }}
+            >
+              {`Too slow. While you searched, Ultron learned.\nAlas, the world didn't end, it upgraded without you.`}
+            </p>
+          )}
+        </div>
+
+        {/* Reload button */}
+        <button
+          onClick={() => window.location.reload()}
+          className="vintage-btn-red px-10 py-4 font-bold tracking-widest uppercase text-sm"
+          style={
+            won
+              ? {
+                  backgroundColor: '#EAB308',
+                  borderColor: '#EAB308',
+                  boxShadow: '0 0 20px rgba(234,179,8,0.5)',
+                }
+              : {}
+          }
+        >
+          TRY AGAIN
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function QuizPage() {
-  const [timeLeft, setTimeLeft] = useState(172); // 2:52 for demo purposes
-  const [currentIndex, setCurrentIndex] = useState(1); // Starting at Mystery 2 to match image
+  const [timeLeft, setTimeLeft] = useState(TOTAL_TIME);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [inputValue, setInputValue] = useState('');
-  const [hintsUsed, setHintsUsed] = useState(1); // Currently showing 2/3 but let's make it dynamic
   const [showHint, setShowHint] = useState(false);
+  const [hintUsedForCurrent, setHintUsedForCurrent] = useState(false);
+  const [totalHintsUsed, setTotalHintsUsed] = useState(0);
   const [isWinner, setIsWinner] = useState(false);
   const [isTimedOut, setIsTimedOut] = useState(false);
   const [shake, setShake] = useState(false);
+  const [wrongAnswer, setWrongAnswer] = useState(false);
+  const [correctFlash, setCorrectFlash] = useState(false);
+  const inputRef = useRef(null);
 
+  // Countdown timer
   useEffect(() => {
     if (isWinner || isTimedOut) return;
 
@@ -48,41 +139,49 @@ function QuizPage() {
     return () => clearInterval(timer);
   }, [isWinner, isTimedOut]);
 
+  // Focus input on question change
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, [currentIndex]);
+
   const handleHintClick = () => {
-    if (!showHint) {
-      setShowHint(true);
-      setHintsUsed(prev => prev + 1);
-      // Deduct 1 min = 60s
-      setTimeLeft(prev => (prev > 60 ? prev - 60 : 0));
-    }
+    if (hintUsedForCurrent || showHint) return;
+    setShowHint(true);
+    setHintUsedForCurrent(true);
+    setTotalHintsUsed((prev) => prev + 1);
+    setTimeLeft((prev) => Math.max(0, prev - 60));
   };
 
-  const handleSubmit = (e) => {
-    e?.preventDefault?.();
+  const handleSubmit = () => {
     if (isTimedOut || isWinner || !inputValue.trim()) return;
 
     const currentQ = questions[currentIndex];
-    const isCorrect = inputValue.trim().toLowerCase() === currentQ.answer.toLowerCase();
+    const isCorrect = inputValue.trim().toUpperCase() === currentQ.answer.toUpperCase();
 
     if (isCorrect) {
-      if (currentIndex === questions.length - 1) {
-        setIsWinner(true);
-      } else {
-        setCurrentIndex(prev => prev + 1);
-        setInputValue('');
-        setShowHint(false);
-      }
+      setCorrectFlash(true);
+      setTimeout(() => {
+        setCorrectFlash(false);
+        if (currentIndex === questions.length - 1) {
+          setIsWinner(true);
+        } else {
+          setCurrentIndex((prev) => prev + 1);
+          setInputValue('');
+          setShowHint(false);
+          setHintUsedForCurrent(false);
+        }
+      }, 600);
     } else {
       setShake(true);
-      setTimeout(() => setShake(false), 400);
+      setWrongAnswer(true);
+      setTimeout(() => setShake(false), 500);
+      setTimeout(() => setWrongAnswer(false), 1500);
       setInputValue('');
     }
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === 'Enter') {
-      handleSubmit(e);
-    }
+    if (e.key === 'Enter') handleSubmit();
   };
 
   const formatTime = (seconds) => {
@@ -91,70 +190,72 @@ function QuizPage() {
     return `${m}:${s.toString().padStart(2, '0')}`;
   };
 
-  if (isTimedOut) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4 typewriter-font bg-[#050505]">
-        <h1 className="text-[#FF0A24] text-5xl opacity-90 tracking-[0.3em] font-bold text-center">
-          MISSION FAILED
-        </h1>
-      </div>
-    );
-  }
+  const isLowTime = timeLeft <= 60;
 
-  if (isWinner) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4 typewriter-font bg-[#050505]">
-        <h1 className="text-white text-4xl opacity-90 tracking-[0.2em] font-bold text-center drop-shadow-[0_0_10px_white]">
-          YOU SURVIVED THE UPSIDE DOWN
-        </h1>
-      </div>
-    );
-  }
+  if (isTimedOut) return <EndScreen won={false} />;
+  if (isWinner) return <EndScreen won={true} />;
 
   const currentQ = questions[currentIndex];
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center bg-[#050505] typewriter-font py-16 px-4">
-      {/* Top Header stats */}
-      <div className="w-full max-w-4xl flex justify-between items-center text-center px-4 md:px-12 mb-[2vh]">
+    <div className="min-h-screen w-full flex flex-col items-center bg-[#050505] typewriter-font py-12 px-4">
+
+      {/* Top stats row */}
+      <div className="w-full max-w-4xl flex justify-between items-center px-4 md:px-12 mb-6">
         <div className="flex flex-col items-center">
-          <span className="text-[10px] sm:text-xs text-white/70 tracking-widest uppercase mb-1">QUESTION</span>
+          <span className="text-[10px] sm:text-xs text-white/50 tracking-widest uppercase mb-1">QUESTION</span>
           <span className="text-[#FF0A24] text-2xl sm:text-3xl font-bold tracking-wider drop-shadow-[0_0_8px_rgba(255,10,36,0.6)]">
-            {currentIndex + 1}/{questions.length}
+            {currentIndex + 1} / {questions.length}
           </span>
         </div>
+
         <div className="flex flex-col items-center">
-          <span className="text-[10px] sm:text-xs text-white/70 tracking-widest uppercase mb-1">HINTS USED</span>
+          <span className="text-[10px] sm:text-xs text-white/50 tracking-widest uppercase mb-1">HINTS USED</span>
           <span className="text-[#FF0A24] text-2xl sm:text-3xl font-bold tracking-wider drop-shadow-[0_0_8px_rgba(255,10,36,0.6)]">
-            {hintsUsed}/3
+            {totalHintsUsed} / {questions.length}
           </span>
         </div>
       </div>
 
       {/* Timer */}
-      <div className="mb-4">
-        <h2 className="text-[#FF0A24] text-5xl sm:text-[3.5rem] font-bold tracking-widest glow-text-red">
+      <div className="mb-6">
+        <h2
+          className={`text-5xl sm:text-[3.5rem] font-bold tracking-widest transition-colors duration-500 ${
+            isLowTime ? 'text-[#FF0A24] animate-pulse' : 'text-[#FF0A24]'
+          } glow-text-red`}
+          style={isLowTime ? { textShadow: '0 0 15px rgba(255,10,36,0.9), 0 0 30px rgba(255,10,36,0.6)' } : {}}
+        >
           {formatTime(timeLeft)}
         </h2>
       </div>
 
-      {/* Central Red Box Panel */}
-      <div className={`mystery-panel w-full max-w-[800px] flex flex-col items-center pt-8 pb-10 px-6 sm:px-12 mb-8 ${shake ? 'translate-x-2' : ''} transition-transform`}>
-
-        <div className="mb-8">
+      {/* Central panel */}
+      <div
+        className={`mystery-panel w-full max-w-[800px] flex flex-col items-center pt-8 pb-10 px-6 sm:px-12 mb-8 transition-all duration-300 ${
+          shake ? 'translate-x-3' : 'translate-x-0'
+        } ${correctFlash ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}
+      >
+        {/* Riddle label */}
+        <div className="mb-6">
           <h3 className="glow-text-gold font-bold text-lg sm:text-xl tracking-widest uppercase text-center">
             {currentQ.mystery}
           </h3>
         </div>
 
+        {/* Question */}
         <div className="w-full text-center mb-10 max-w-[90%]">
-          <p className="text-white text-base sm:text-lg leading-relaxed tracking-wide opacity-90 drop-shadow-[0_0_2px_rgba(255,255,255,0.4)]">
+          <p
+            className="text-white text-base sm:text-lg leading-relaxed tracking-wide opacity-90 drop-shadow-[0_0_2px_rgba(255,255,255,0.4)]"
+            style={{ whiteSpace: 'pre-line' }}
+          >
             {currentQ.question}
           </p>
         </div>
 
-        <div className="w-full max-w-[85%] flex flex-col sm:flex-row justify-center items-stretch gap-4 sm:gap-2 mb-8">
+        {/* Input + submit */}
+        <div className="w-full max-w-[85%] flex flex-col sm:flex-row justify-center items-stretch gap-4 sm:gap-2 mb-6">
           <input
+            ref={inputRef}
             type="text"
             placeholder="ENTER YOUR ANSWER"
             value={inputValue}
@@ -173,31 +274,43 @@ function QuizPage() {
           </button>
         </div>
 
-        {/* Divider */}
-        <div className="w-full h-px bg-white/20 mb-6 opacity-50 shadow-[0_0_5px_rgba(255,255,255,0.5)]"></div>
-
-        <div className="w-full text-center">
-          <p className="text-white/70 text-xs sm:text-sm tracking-widest opacity-80">
-            {currentQ.context}
-          </p>
+        {/* Wrong answer prompt */}
+        <div
+          className="w-full text-center mb-2 transition-all duration-300"
+          style={{
+            opacity: wrongAnswer ? 1 : 0,
+            transform: wrongAnswer ? 'translateY(0)' : 'translateY(-6px)',
+          }}
+        >
+          <span
+            className="text-[11px] sm:text-xs tracking-[0.3em] uppercase font-bold"
+            style={{
+              color: '#FF0A24',
+              textShadow: '0 0 8px rgba(255,10,36,0.7), 0 0 18px rgba(255,10,36,0.4)',
+            }}
+          >
+            ✗ &nbsp; INCORRECT — TRY AGAIN
+          </span>
         </div>
 
+        {/* Divider */}
+        <div className="w-full h-px bg-white/20 opacity-50 shadow-[0_0_5px_rgba(255,255,255,0.3)]" />
       </div>
 
-      {/* Hint Section */}
+      {/* Hint section */}
       <div className="w-full max-w-[800px] flex flex-col items-center px-4">
-        {!showHint ? (
+        {!hintUsedForCurrent && (
           <button
             onClick={handleHintClick}
             className="hint-btn px-6 py-3 text-[11px] sm:text-xs tracking-widest rounded-sm uppercase mb-4"
           >
-            HINT (-1 MIN)
+            HINT &nbsp;(−1 MIN)
           </button>
-        ) : null}
+        )}
 
         {showHint && (
-          <div className="hint-box w-full max-w-[650px] p-4 text-center mt-2 border border-[#EAB308]/60">
-            <p className="glow-text-gold text-xs sm:text-sm tracking-wide opacity-90">
+          <div className="hint-box w-full max-w-[650px] p-5 text-center mt-2 animate-fade-in">
+            <p className="glow-text-gold text-xs sm:text-sm tracking-wide leading-relaxed opacity-90">
               {currentQ.hint}
             </p>
           </div>
