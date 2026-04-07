@@ -15,7 +15,7 @@ function HomePage() {
             PROJECT ULTRON
          </h1>
          <p className="glow-text-red text-xl tracking-[0.2em] mb-12">
-            YOU ARE ABOUT TO ENTER THE UPSIDE DOWN
+            YOU ARE ABOUT TO ENTER THE WORLD OF ULTRON.
          </p>
          <button 
            onClick={handleStart}
