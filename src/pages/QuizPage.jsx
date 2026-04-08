@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const questions = [
   {
@@ -23,7 +24,7 @@ const questions = [
 
 const TOTAL_TIME = 600; // 10 minutes in seconds
 
-function EndScreen({ won }) {
+function EndScreen({ won, navigate }) {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-8 typewriter-font bg-[#050505] relative overflow-hidden">
       <div className="crt-screen-overlay" />
@@ -106,6 +107,7 @@ function EndScreen({ won }) {
 }
 
 function QuizPage() {
+  const navigate = useNavigate();
   const [timeLeft, setTimeLeft] = useState(TOTAL_TIME);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [inputValue, setInputValue] = useState('');
@@ -190,8 +192,8 @@ function QuizPage() {
 
   const isLowTime = timeLeft <= 60;
 
-  if (isTimedOut) return <EndScreen won={false} />;
-  if (isWinner) return <EndScreen won={true} />;
+  if (isTimedOut) return <EndScreen won={false} navigate={navigate} />;
+  if (isWinner) return <EndScreen won={true} navigate={navigate} />;
 
   const currentQ = questions[currentIndex];
 
