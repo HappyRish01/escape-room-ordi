@@ -10,7 +10,7 @@ const questions = [
   {
     mystery: "Riddle 2",
     question: "When the first Avenger falls, who answers the call?\nIn Ultron's code, a hidden hue guides all.\nSeek what Stark would notice, but others might miss,\nChoose the right trace, and form what persists.",
-    hint: "Maybe the documents are still important.....aren't they?",
+    hint: "Records decay...but may not value...maybe adds more hues.",
     answer: "SOKOVIA"
   },
   {
@@ -62,7 +62,6 @@ function EndScreen({ won }) {
               className="text-white text-base sm:text-lg leading-relaxed opacity-90"
               style={{
                 whiteSpace: 'pre-line',
-                fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif",
                 fontWeight: 400,
                 lineHeight: '2.1',
                 letterSpacing: '0.03em',
@@ -75,7 +74,6 @@ function EndScreen({ won }) {
               className="text-white text-base sm:text-lg leading-relaxed opacity-90"
               style={{
                 whiteSpace: 'pre-line',
-                fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif",
                 fontWeight: 400,
                 lineHeight: '2.1',
                 letterSpacing: '0.03em',
@@ -88,15 +86,15 @@ function EndScreen({ won }) {
 
         {/* Reload button */}
         <button
-          onClick={() => window.location.reload()}
+          onClick={() => navigate('/')}
           className="vintage-btn-red px-10 py-4 font-bold tracking-widest uppercase text-sm"
           style={
             won
               ? {
-                  backgroundColor: '#EAB308',
-                  borderColor: '#EAB308',
-                  boxShadow: '0 0 20px rgba(234,179,8,0.5)',
-                }
+                backgroundColor: '#EAB308',
+                borderColor: '#EAB308',
+                boxShadow: '0 0 20px rgba(234,179,8,0.5)',
+              }
               : {}
           }
         >
@@ -220,9 +218,8 @@ function QuizPage() {
       {/* Timer */}
       <div className="mb-6">
         <h2
-          className={`text-5xl sm:text-[3.5rem] font-bold tracking-widest transition-colors duration-500 ${
-            isLowTime ? 'text-[#FF0A24] animate-pulse' : 'text-[#FF0A24]'
-          } glow-text-red`}
+          className={`text-5xl sm:text-[3.5rem] font-bold tracking-widest transition-colors duration-500 ${isLowTime ? 'text-[#FF0A24] animate-pulse' : 'text-[#FF0A24]'
+            } glow-text-red`}
           style={isLowTime ? { textShadow: '0 0 15px rgba(255,10,36,0.9), 0 0 30px rgba(255,10,36,0.6)' } : {}}
         >
           {formatTime(timeLeft)}
@@ -231,9 +228,8 @@ function QuizPage() {
 
       {/* Central panel */}
       <div
-        className={`mystery-panel w-full max-w-[800px] flex flex-col items-center pt-8 pb-10 px-6 sm:px-12 mb-8 transition-all duration-300 ${
-          shake ? 'translate-x-3' : 'translate-x-0'
-        } ${correctFlash ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}
+        className={`mystery-panel w-full max-w-[800px] flex flex-col items-center pt-8 pb-10 px-6 sm:px-12 mb-8 transition-all duration-300 ${shake ? 'translate-x-3' : 'translate-x-0'
+          } ${correctFlash ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}
       >
         {/* Riddle label */}
         <div className="mb-6">
